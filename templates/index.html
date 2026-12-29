@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Bolsillo Politécnico</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --brand: #0f4c81;
+      --brand-2: #1d6fa5;
+      --line: #e2e8f0;
+      --ok-bg: #dcfce7; --ok-fg: #166534;
+      --warn-bg: #fef9c3; --warn-fg: #854d0e;
+      --bad-bg: #fee2e2; --bad-fg: #991b1b;
+      --info-bg: #e0f2fe; --info-fg: #075985;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--ink); padding: 20px; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #fff; padding: 22px 26px; border-radius: 14px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+      margin-bottom: 18px;
+    }
+    .hero h1 { margin: 0; font-size: 1.55rem; }
+    .hero p { margin: 4px 0 0; opacity: 0.92; font-size: 0.92rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+      padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(15,23,42,.04);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.08rem; color: var(--brand); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .kpi small { color: var(--muted); display: block; font-size: 0.8rem; }
+    .kpi strong { font-size: 1.38rem; display: block; margin-top: 4px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font-size: 0.94rem;
+    }
+    button {
+      background: var(--brand); color: #fff; border: 0; border-radius: 8px;
+      padding: 10px 15px; font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: var(--brand-2); }
+    .btn-del { background: #dc2626; padding: 5px 10px; font-size: 0.8rem; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+    .success { background: var(--ok-bg); color: var(--ok-fg); }
+    .warning { background: var(--warn-bg); color: var(--warn-fg); }
+    .danger { background: var(--bad-bg); color: var(--bad-fg); }
+    .info { background: var(--info-bg); color: var(--info-fg); }
+    .alert { padding: 12px 14px; border-radius: 10px; margin-top: 10px; font-weight: 500; }
+    .flash { padding: 11px 14px; border-radius: 8px; margin-bottom: 12px; font-weight: 600; }
+    .flash.ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .flash.error { background: var(--bad-bg); color: var(--bad-fg); }
+    ul.cats { list-style: none; padding: 0; margin: 0; }
+    ul.cats li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+    ul.cats li:last-child { border-bottom: 0; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { background: #f8fafc; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div>
+        <h1>Mi Bolsillo Politécnico</h1>
+        <p>Mesada, becas y trabajos frente a transporte, copias, comida y meta de ahorro ({{ r.mes }})</p>
+      </div>
+      <form method="GET" action="/" style="display:flex; gap:8px; align-items:center;">
+        <input type="month" name="mes" value="{{ r.mes }}" required style="width:auto;" />
+        <button type="submit" style="background:#0f172a;">Ver mes</button>
+      </form>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="flash {{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <section class="kpis">
+      <div class="kpi"><small>Ingresos totales</small><strong>${{ "%.2f"|format(r.total_ingresos) }}</strong></div>
+      <div class="kpi"><small>Gastos totales</small><strong>${{ "%.2f"|format(r.total_gastos) }}</strong></div>
+      <div class="kpi"><small>Saldo / Ahorro real</small><strong>${{ "%.2f"|format(r.saldo_disponible) }}</strong></div>
+      <div class="kpi"><small>% Gastado</small><strong>{{ "%.1f"|format(r.porcentaje_gastado) }}%</strong></div>
+      <div class="kpi"><small>Promedio gasto / mov.</small><strong>${{ "%.2f"|format(r.promedio_gasto) }}</strong></div>
+      <div class="kpi"><small>Promedio ingreso</small><strong>${{ "%.2f"|format(r.promedio_ingreso) }}</strong></div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>Diagnóstico y alertas</h2>
+        <p style="margin:0 0 8px;">
+          Estado: <span class="badge {{ r.badge_clase }}">{{ r.diagnostico }}</span>
+          &nbsp;·&nbsp; Registros: <strong>{{ r.contador_movimientos }}</strong>
+          &nbsp;·&nbsp; Meta: <strong>${{ "%.2f"|format(r.meta_ahorro) }}</strong>
+        </p>
+        <div class="alert {{ r.badge_clase }}">{{ r.alerta }}</div>
+        <p style="margin:12px 0 0; font-size:0.92rem;"><strong>Recomendación:</strong> {{ r.recomendacion }}</p>
+      </section>
+
+      <section class="card">
+        <h2>Gastos por categoría y meta</h2>
+        <ul class="cats">
+          {% for cat, val in r.gastos_por_categoria.items() %}
+            <li><span>{{ cat }}</span><strong>${{ "%.2f"|format(val) }}</strong></li>
+          {% endfor %}
+        </ul>
+        <form method="POST" action="/meta" style="display:flex; gap:8px; align-items:flex-end; margin-top:12px;">
+          <input type="hidden" name="mes" value="{{ r.mes }}" />
+          <div style="flex:1;">
+            <label for="meta_ahorro">Meta de ahorro mensual ($)</label>
+            <input id="meta_ahorro" name="meta_ahorro" type="number" step="0.01" min="0" value="{{ '%.2f'|format(r.meta_ahorro) }}" required />
+          </div>
+          <button type="submit">Guardar meta</button>
+        </form>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Registrar ingreso o gasto</h2>
+      <form method="POST" action="/agregar">
+        <input type="hidden" name="mes" value="{{ r.mes }}" />
+        <div class="form-grid">
+          <div>
+            <label for="tipo">Tipo</label>
+            <select id="tipo" name="tipo" onchange="syncOpciones()" required>
+              <option value="GASTO">Gasto</option>
+              <option value="INGRESO">Ingreso</option>
+            </select>
+          </div>
+          <div>
+            <label for="categoria">Categoría / Fuente</label>
+            <select id="categoria" name="categoria" required>
+              {% for cat in categorias_gasto %}
+                <option value="{{ cat }}">{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="monto">Monto ($)</label>
+            <input id="monto" name="monto" type="number" step="0.01" min="0.01" placeholder="Ej. 2.50" required />
+          </div>
+          <div>
+            <label for="fecha">Fecha</label>
+            <input id="fecha" name="fecha" type="date" value="{{ fecha_hoy }}" required />
+          </div>
+        </div>
+        <div class="form-grid" style="margin-top:12px;">
+          <div style="grid-column: span 3;">
+            <label for="descripcion">Descripción breve</label>
+            <input id="descripcion" name="descripcion" type="text" placeholder="Ej. Beca ESPOCH, bus a FADE, copias de apuntes, almuerzo" required />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="submit" style="width:100%;">Guardar en Turso</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Historial guardado en Turso ({{ r.mes }})</h2>
+      {% if r.movimientos %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Categoría / Fuente</th>
+                <th>Descripción</th>
+                <th>Monto</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for m in r.movimientos %}
+                <tr>
+                  <td>{{ m.fecha }}</td>
+                  <td>
+                    <span class="badge {{ 'success' if m.tipo == 'INGRESO' else 'danger' }}">{{ m.tipo }}</span>
+                  </td>
+                  <td>{{ m.categoria }}</td>
+                  <td>{{ m.descripcion }}</td>
+                  <td><strong>${{ "%.2f"|format(m.monto) }}</strong></td>
+                  <td>
+                    <form method="POST" action="/eliminar/{{ m.id }}" style="margin:0;">
+                      <input type="hidden" name="mes" value="{{ r.mes }}" />
+                      <button type="submit" class="btn-del" onclick="return confirm('¿Eliminar registro?');">Eliminar</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:var(--muted); margin:0;">Aún no hay registros guardados para este mes.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <script>
+    const gastosOpts = {{ categorias_gasto | tojson }};
+    const ingresosOpts = {{ fuentes_ingreso | tojson }};
+    function syncOpciones() {
+      const tipo = document.getElementById("tipo").value;
+      const sel = document.getElementById("categoria");
+      const items = tipo === "INGRESO" ? ingresosOpts : gastosOpts;
+      sel.innerHTML = items.map(v => `<option value="${v}">${v}</option>`).join("");
+    }
+  </script>
+</body>
+</html>
